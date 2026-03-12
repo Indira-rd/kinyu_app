@@ -1,0 +1,62 @@
+import { apiGetLendingDetails } from "../api/apiGetLendingDetails.js";
+import { apiDeleteLending } from "../api/apiDeleteLending.js";
+function getHash() {
+  const hash = window.location.hash.replace("#", "");
+  return Number(hash);
+}
+
+function errorBanner(error) {
+  return `<hgroup>
+          <h2>Error Occured</h2>
+          <p>${error.message}</p>
+      </hgroup>`;
+}
+
+function lendingDetails(lending) {
+  return `<article>
+        <header>
+            <h2>${lending.who}</h2>
+        </header>
+        <p>${lending.type}</p>
+        <p>${lending.details}</p>
+        <p>${lending.when}</p>
+        <footer>
+            <button id="remove-lending">Remove</button>
+        </footer>
+    </article>`;
+}
+
+function lendingDeleteSuccess() {
+  return `<hgroup>
+        <h2>Lending Deleted</h2>
+        <a href="/">Back to Home</a>
+    </hgroup>`;
+}
+async function deleteLending() {
+  const id = getHash();
+  const { error } = await apiDeleteLending(id);
+  if (error) {
+    document.getElementById("app").innerHTML = errorBanner(error);
+    return;
+  }
+
+  document.getElementById("app").innerHTML = lendingDeleteSuccess();
+}
+
+function removeClickHandler() {
+  const removeButton = document.getElementById("remove-lending");
+  removeButton.addEventListener("click", deleteLending);
+}
+export default async function render() {
+  const id = getHash();
+  const { error, data } = await apiGetLendingDetails(id);
+  console.log(data);
+
+  if (error) {
+    document.getElementById("app").innerHTML = errorBanner(error);
+    return;
+  }
+  document.getElementById("app").innerHTML = lendingDetails(data);
+
+  removeClickHandler();
+}
